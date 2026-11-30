@@ -105,6 +105,7 @@
 			"@format:php:check",
 			"@format:js:check"
 		],
+        "setup-deployer": "bin/setup-deployer.php",
         "dep": "./tools/deployer/vendor/bin/dep",
         "post-install-cmd": [
             "@php bin/update-packages-gitignore.php"
@@ -112,14 +113,5 @@
         "post-update-cmd": [
             "@php bin/update-packages-gitignore.php"
         ]
-    },
-    "bin": [
-        "bin/setup-deployer.php"
-    ],
-    "repositories": [
-		{
-			"type": "composer",
-			"url": "https://packages.limegreentangerine.net"
-		}
-	]
+    }
 }
