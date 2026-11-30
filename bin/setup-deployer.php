@@ -111,3 +111,4 @@ file_put_contents('deployment_config.json', $json . PHP_EOL);
 echo "deployment_config.json created." . PHP_EOL;
 
 echo "Update your deployment hosts in {$root}/host_inventory.yaml" . PHP_EOL;
+echo "Deployment commands accessed through `composer dep`" . PHP_EOL;
