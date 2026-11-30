@@ -85,7 +85,6 @@
     },
     "scripts": {
         "post-create-project-cmd": [
-            "composer install --working-dir=tools/deployer --no-interaction",
             "@php bin/setup-project.php",
             "npm install --loglevel=error"
         ],
@@ -106,6 +105,7 @@
 			"@format:php:check",
 			"@format:js:check"
 		],
+        "dep": "./tools/deployer/vendor/bin/dep",
         "post-install-cmd": [
             "@php bin/update-packages-gitignore.php"
         ],
@@ -113,6 +113,9 @@
             "@php bin/update-packages-gitignore.php"
         ]
     },
+    "bin": [
+        "bin/setup-deployer.php"
+    ],
     "repositories": [
 		{
 			"type": "composer",
