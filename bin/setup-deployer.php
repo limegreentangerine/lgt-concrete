@@ -8,10 +8,6 @@ $root = dirname(__DIR__);
 $path = 'tools/deployer';
 $dir = $root . DIRECTORY_SEPARATOR . $path;
 
-require $path . '/vendor/autoload.php';
-
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->safeLoad(); // doesn't throw if .env is missing
 
 $cmd = 'composer install --no-interaction --working-dir=' . escapeshellarg($dir) . ' 2>&1';
 
@@ -22,6 +18,11 @@ if ($exitCode !== 0) {
 } else {
     echo "Composer installed deployer to $path." . PHP_EOL;
 }
+
+require $path . '/vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->safeLoad(); // doesn't throw if .env is missing
 
 $resources = $dir . DIRECTORY_SEPARATOR . 'resources';
 $resourcesIterator = new RecursiveIteratorIterator(
@@ -107,4 +108,6 @@ $deploymentConfig = [
 $json = json_encode($deploymentConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 file_put_contents('deployment_config.json', $json . PHP_EOL);
 
-echo "Created deployment_config.json in {$root}" . PHP_EOL;
+echo "deployment_config.json created." . PHP_EOL;
+
+echo "Update your deployment hosts in {$root}/host_inventory.yaml" . PHP_EOL;
