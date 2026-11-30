@@ -3,7 +3,8 @@
 
 declare(strict_types=1);
 
-
+/** use `composer setup-deployer -- --force` in command line to overwrite existing files */
+$force = in_array('--force', $argv, true);
 $root = dirname(__DIR__);
 $path = 'tools/deployer';
 $dir = $root . DIRECTORY_SEPARATOR . $path;
@@ -34,7 +35,7 @@ foreach ($resourcesIterator as $item) {
     $relativePath = substr($item->getPathname(), strlen($resources) + 1);
     $destination = $root . DIRECTORY_SEPARATOR . $relativePath;
 
-    if (file_exists($destination)) {
+    if (file_exists($destination) && !$force) {
         echo "{$relativePath} exists at {$destination} -- (ignored)\n";
         continue;
     } elseif (!copy($item->getPathname(), $destination)) {
