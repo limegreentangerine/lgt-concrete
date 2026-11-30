@@ -22,7 +22,7 @@ if ($exitCode !== 0) {
 require $path . '/vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->safeLoad(); // doesn't throw if .env is missing
+$dotenv->load();
 
 $resources = $dir . DIRECTORY_SEPARATOR . 'resources';
 $resourcesIterator = new RecursiveIteratorIterator(
@@ -111,4 +111,3 @@ file_put_contents('deployment_config.json', $json . PHP_EOL);
 echo "deployment_config.json created." . PHP_EOL;
 
 echo "Update your deployment hosts in {$root}/host_inventory.yaml" . PHP_EOL;
-echo "Deployment commands accessed through `composer dep`" . PHP_EOL;
