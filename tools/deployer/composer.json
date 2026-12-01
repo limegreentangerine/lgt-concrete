@@ -1,0 +1,14 @@
+{
+    "require": {
+        "php": "^8.3",
+        "deployer/deployer": "^8.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "require-dev": {
+        "vlucas/phpdotenv": "^5.8"
+    }
+}

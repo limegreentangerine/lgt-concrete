@@ -1,0 +1,19 @@
+hosts:
+
+  staging:
+    hostname: staging2
+    stage: staging
+    branch: develop
+    env_example: .env.staging
+    deploy_path:
+    slack_notify: false
+    config_file: ~/.ssh/config
+
+  production:
+    hostname:
+    stage: production
+    branch: main
+    env_example: .env.dist
+    deploy_path:
+    slack_notify: true
+    config_file: ~/.ssh/config
