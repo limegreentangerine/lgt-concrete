@@ -7,8 +7,7 @@ import('recipe/composer.php');
 $config = json_decode(file_get_contents('./deployment_config.json'));
 
 /** SET CONFIG OPTIONS */
-set('start_time', microtime(true));
-set('keep_releases', 2);
+set('keep_releases', 1);
 set('application', $config->applicationName);
 set('repository', $config->repository);
 set('system_user', get_current_user());
@@ -133,6 +132,9 @@ task('deploy:cleanup:post', [
 ->desc('Chained post cleanup actions');
 
 /** BEFORE HOOKS */
+before('deploy:prepare', function() {
+    set('start_time', microtime(true));
+});
 before('deploy:info', function() {
     info('Should we check the repo here like we did before? That way it we wont duplicate code'); //TODO:
 });
