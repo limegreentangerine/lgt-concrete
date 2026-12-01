@@ -105,6 +105,8 @@
 			"@format:php:check",
 			"@format:js:check"
 		],
+        "setup-deployer": "bin/setup-deployer.php",
+        "dep": "./tools/deployer/vendor/bin/dep",
         "post-install-cmd": [
             "@php bin/update-packages-gitignore.php"
         ],
