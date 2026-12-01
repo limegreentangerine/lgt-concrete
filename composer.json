@@ -36,7 +36,7 @@
         "preferred-install": "dist",
         "allow-plugins": {
         "composer/installers": true,
-        "mlocati/composer-patcher": true,
+        "mlocati/composer-patcher": false,
         "pestphp/pest-plugin": true
         },
         "audit": {
