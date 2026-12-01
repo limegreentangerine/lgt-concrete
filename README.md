@@ -17,6 +17,7 @@ This is a customised version for use by Limegreentangerine for quick project set
   - [Custom System Pages](#custom-system-pages)
   - [Svelte Components](#svelte-components)
 - [Testing](#testing)
+- [Deployment](#deployment)
 - [Code Formatting](#code-formatting)
   - [Typechecking](#typechecking)
   - [Formatting](#formatting)
@@ -229,6 +230,123 @@ To format run:
 ```bash
 $ composer format
 ```
+
+## Deployment
+
+This project uses [Deployer](https://deployer.org/) to publish releases to the
+hosts configured in `host_inventory.yaml`.
+
+### One-time setup
+
+Run setup from the project root:
+
+```bash
+composer setup-deployer
+```
+
+The setup command installs Deployer under `tools/deployer`, copies its
+`deploy.php` recipe and `host_inventory.yaml` template into the project root,
+and creates `deployment_config.json`. It reads the repository URL from the
+Git `origin` remote and converts it to an HTTPS URL using `GIT_USERNAME` and
+`GIT_TOKEN` from the root `.env` file. Set those values to a Git account/token
+that can read the repository, and make sure the `origin` remote is configured
+before running setup.
+
+The generated `deployment_config.json` contains the authenticated repository
+URL. It is gitignored; keep it private and do not commit or share it. The
+setup command also installs Deployer dependencies, so `composer install` in
+the `tools/deployer` directory is handled automatically.
+
+For example, `deployment_config.json` can contain:
+
+```json
+{
+  "applicationName": "example/my-site",
+  "repository": "https://GIT_USERNAME:GIT_TOKEN@github.com/example/my-site.git",
+  "keepReleases": 2,
+  "sshMultiplexing": false,
+  "composerPath": "/usr/local/psa/var/modules/composer/composer.phar",
+  "nodePath": "/opt/plesk/node/26/bin"
+}
+```
+
+Setup generates `applicationName` and `repository`; the other fields are
+optional and shown with their default values. Replace the example credentials
+and paths with values appropriate for your project and server.
+
+### Configure hosts
+
+Edit the root `host_inventory.yaml` and set each environment's values:
+
+- `hostname`: host or SSH alias that Deployer connects to.
+- `stage`: environment name used by the deployment recipe.
+- `branch`: Git branch deployed for that environment.
+- `env_example`: environment template to use, such as `.env.staging` or
+  `.env.dist`.
+- `deploy_path`: directory on the host where releases are managed. For a path
+  under the SSH user's home directory, prefix it with `~/` (for example,
+  `~/sites/my-site`) so it resolves from the home directory rather than the
+  current working directory.
+- `config_file`: SSH configuration path recorded for the host and shown by the
+  configuration check.
+- `slack_notify`: notification setting (Slack notification tasks are currently
+  placeholders).
+
+The included inventory defaults to `develop` for staging and `main` for
+production. Set the hostnames and deployment paths for your project before
+deploying. The SSH host must be reachable using the configured SSH settings.
+If the server does not use the recipe's default Composer or Node.js locations,
+set `composerPath` or `nodePath` in `deployment_config.json`; `keepReleases`
+and `sshMultiplexing` can also be overridden there.
+
+The selected environment template is used to initialize the shared `.env`
+when needed. The deployed `.env` and `public/sitemap.xml` are shared between
+releases. Concrete files, generated configuration, and site-language
+directories are also kept in shared storage; uploaded files and generated
+configuration directories are writable by the web server.
+
+### Deployment commands
+
+Check the selected host configuration before deploying:
+
+```bash
+composer dep config:check staging
+```
+
+This displays the application, repository, host, stage, branch, deploy path,
+and configured tool paths. For production, the check asks for confirmation.
+You can also display the selected configuration without running the combined
+check task:
+
+```bash
+composer dep config:display staging
+```
+
+Deploy to the configured environment with:
+
+```bash
+composer dep deploy staging
+composer dep deploy production
+```
+
+The deployment uses the branch assigned to that host unless a Deployer option
+overrides it. Before preparing a release, it checks that the target revision
+differs from the currently deployed revision and inspects existing releases.
+It then installs Composer dependencies, runs `npm ci` and `npm run prod` on
+the host, publishes the release, and performs Concrete package updates,
+Doctrine proxy generation, cache clearing, and release cleanup. Production
+deployments require interactive confirmation. Run these commands from the
+project root; `composer dep list` lists available Deployer tasks.
+
+To reinstall setup files, use:
+
+```bash
+composer setup-deployer -- --force
+```
+
+Without `--force`, existing copied files are left untouched. With it, setup
+overwrites the copied `deploy.php` and `host_inventory.yaml`, so preserve any
+local customizations before rerunning it.
 
 [link-mix]: https://laravel.com/docs/5.5/mix
 [link-webpack-mix-file]: ./webpack.mix.js
