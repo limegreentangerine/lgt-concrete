@@ -11,7 +11,8 @@ $finder = PhpCsFixer\Finder::create()
         __DIR__ . '/public/application/src',
         __DIR__ . '/public/application/themes',
         __DIR__ . '/public/application/views',
-        __DIR__ . '/tests'
+        __DIR__ . '/tests',
+        __DIR__ . '/tools/deployer'
     ])
     ->exclude([
         'vendor',
