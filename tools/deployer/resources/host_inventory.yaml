@@ -8,6 +8,8 @@ hosts:
     deploy_path:
     slack_notify: false
     config_file: ~/.ssh/config
+    composer_path: /usr/local/psa/var/modules/composer/composer.phar
+    npm_path: /opt/plesk/node/26/bin
 
   production:
     hostname:
@@ -17,3 +19,5 @@ hosts:
     deploy_path:
     slack_notify: true
     config_file: ~/.ssh/config
+    composer_path: /usr/local/psa/var/modules/composer/composer.phar
+    npm_path: /opt/plesk/node/26/bin
