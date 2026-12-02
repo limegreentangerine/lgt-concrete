@@ -16,7 +16,7 @@ set('application', $config->applicationName);
 set('repository', $config->repository);
 set('ssh_multiplexing', $config->sshMultiplexing ?? false);
 set('bin/composer', $config->composerPath ?? '/usr/local/psa/var/modules/composer/composer.phar');
-set('bin/npm', $config->nodePath ?? '/opt/plesk/node/26/bin');
+set('bin/npm', $config->nodePath ?? '/opt/plesk/node/25/bin');
 
 /** CLEANUP SETTINGS */
 set('dirs_to_clean', [
@@ -64,10 +64,7 @@ add('shared_dirs', [
     'public/application/files',
     'public/application/languages/site',
 ]);
-add('writable_dirs', [
-    'public/application/config/generated_overrides',
-    'public/application/files',
-]);
+add('writable_dirs', []);
 
 /** HOSTS */
 import('host_inventory.yaml');
@@ -314,6 +311,7 @@ task('slack:notify:failed', function() {
 });
 
 /** BEFORE HOOKS */
+before('deploy:prepare', 'config:confirm');
 before('deploy:prepare', 'run:checks');
 before('deploy:env', function () {
     $host = currentHost();
