@@ -1,7 +1,12 @@
 <?php
 
+// Site-owned packages in public/packages (Composer-installed ones listed in
+// public/packages/.gitignore are skipped).
+$packageDirs = require __DIR__ . '/bin/site-packages.php';
+
 $finder = PhpCsFixer\Finder::create()
     ->in([
+        ...$packageDirs,
         __DIR__ . '/public/application/attributes',
         __DIR__ . '/public/application/blocks',
         __DIR__ . '/public/application/controllers',
