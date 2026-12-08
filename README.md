@@ -19,10 +19,10 @@ This is a customised version for use by Limegreentangerine for quick project set
   - [Custom System Pages](#custom-system-pages)
   - [Svelte Components](#svelte-components)
 - [Testing](#testing)
-- [Deployment](#deployment)
 - [Code Formatting](#code-formatting)
   - [Typechecking](#typechecking)
   - [Formatting](#formatting)
+- [Deployment](#deployment)
 
 ## Creating a new project
 
