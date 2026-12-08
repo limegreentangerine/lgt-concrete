@@ -15,8 +15,6 @@ set('keep_releases', $config->keepReleases ?? 2);
 set('application', $config->applicationName);
 set('repository', $config->repository);
 set('ssh_multiplexing', $config->sshMultiplexing ?? false);
-set('bin/composer', $config->composerPath ?? '/usr/local/psa/var/modules/composer/composer.phar');
-set('bin/npm', $config->nodePath ?? '/opt/plesk/node/25/bin');
 
 /** CLEANUP SETTINGS */
 set('dirs_to_clean', [
@@ -86,6 +84,8 @@ task('config:display', function () {
     $path = $host->get('deploy_path');
     $slackNotify = $host->get('slack_notify');
     $sshFile = $host->get('config_file');
+    $composerPath = $host->get('composer_path');
+    $npmPath = $host->get('npm_path');
 
     info('Checking configuration settings...');
     info('Application => ' . get('application'));
@@ -96,8 +96,8 @@ task('config:display', function () {
     info('Path => ' . $path);
     info('Slack Notify => ' . (($slackNotify) ? 'true' : 'false'));
     info('SSH Config => ' . $sshFile);
-    info('Composer Path: ' . get('bin/composer'));
-    info('NPM Path: ' . get('bin/npm'));
+    info('Composer Path: ' . $composerPath);
+    info('NPM Path: ' . $npmPath);
 })
 ->desc('Display configuration file settings');
 
@@ -109,13 +109,29 @@ task('config:check', [
 
 /** CHECKS */
 task('config:check:composer', function() {
-    cd('{{release_or_current_path}}');
-    run('{{bin/composer}}');
+    $hasReleases = get('has_releases');
+    $host = currentHost();
+    set('bin/composer', $host->get('composer_path'));
+    $composer = get('bin/composer');
+
+    if ($hasReleases) {
+        if (!test('[ -x ' . escapeshellarg($composer) . ' ] || command -v ' . escapeshellarg($composer) . ' >/dev/null 2>&1')) {
+            throw new GracefulShutdownException("Composer not found at '$composer'.");
+        }
+    }
 })->desc('Check if composer available');
 
 task('config:check:npm', function() {
-    cd('{{release_or_current_path}}');
-    run('{{bin/npm}}');
+    $hasReleases = get('has_releases');
+    $host = currentHost();
+    set('bin/npm', $host->get('npm_path'));
+    $npmPath = get('bin/npm');
+
+    if ($hasReleases) {
+        if (empty($npmPath) || !test('[ -x ' . escapeshellarg(rtrim($npmPath, '/') . '/npm') . ' ]')) {
+            throw new GracefulShutdownException("npm not found in '$npmPath'.");
+        }
+    }
 })->desc('Check if npm available');
 
 task('check:remote', function () {
@@ -217,10 +233,10 @@ task('check:releases', function () {
 
 task('run:checks', [
     'config:confirm',
-    'config:check:composer',
-    'config:check:npm',
     'check:remote',
     'check:releases',
+    'config:check:composer',
+    'config:check:npm'
 ])
 ->desc('Run system checks before attemping deployment');
 
