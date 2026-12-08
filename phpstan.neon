@@ -1,8 +1,13 @@
+includes:
+  - phpstan-packages.php
+
 parameters:
   bootstrapFiles:
     - phpstan-bootstrap.php
   level: 4
   paths:
+    - src
+    - bin
     - public/application/attributes
     - public/application/blocks
     - public/application/controllers
@@ -12,3 +17,12 @@ parameters:
     - public/application/src
     - public/application/themes
     - public/application/views
+  ignoreErrors:
+    # tools/deployer/vendor (and Dotenv in it) is installed by setup-deployer.php itself before it is loaded
+    - identifier: class.notFound
+      message: '#Dotenv\\Dotenv#'
+      path: bin/setup-deployer.php
+    - identifier: require.fileNotFound
+      message: '#tools/deployer/vendor/autoload\.php#'
+      path: bin/setup-deployer.php
+      reportUnmatched: false
