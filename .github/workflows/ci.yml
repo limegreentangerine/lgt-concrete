@@ -1,0 +1,189 @@
+# Continuous integration for LGT Concrete CMS sites.
+#
+# This file ships with the limegreentangerine/lgt-concrete skeleton, so every
+# site created from it runs the same checks. The `skeleton-contract` job only
+# runs in the skeleton repository itself.
+#
+# Secrets (optional):
+#   COMPOSER_AUTH  Composer auth JSON for private packages, e.g.
+#                  {"custom-headers": {"packages.limegreentangerine.net":
+#                    ["CF-Access-Client-Id: …", "CF-Access-Client-Secret: …"]}}
+#                  Set it as an organisation secret so new sites inherit it.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.4'
+  PHP_EXTENSIONS: ctype, curl, dom, fileinfo, gd, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, sodium, tokenizer, xmlreader, xmlwriter, zip
+  NODE_VERSION: '24'
+  COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+
+jobs:
+  php:
+    name: PHP (lint, static analysis, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Audit dependencies
+        run: composer audit --no-interaction --abandoned=report  # abandoned packages come from Concrete core
+
+      - name: Code style
+        run: composer format:php:check
+
+      - name: Static analysis
+        run: composer typecheck:ci
+
+      - name: Tests
+        run: composer test
+
+  frontend:
+    name: Frontend (format, types, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Install npm dependencies
+        run: npm ci --no-fund
+
+      # Everything in package.json is a devDependency (build tooling), so the
+      # full tree is audited. Reported but not blocking until the existing
+      # advisories are dealt with.
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Code style
+        run: npx prettier --check ./public/application ./resources ./src
+
+      - name: Type-check TypeScript and Svelte
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run prod
+
+      # The build contract test runs with Pest, which needs Concrete core.
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Build contract
+        run: composer test:build
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks
+        env:
+          GITLEAKS_VERSION: 8.21.2
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose .
+
+  skeleton-contract:
+    name: Skeleton contract (composer create-project)
+    if: github.repository == 'limegreentangerine/lgt-concrete'
+    runs-on: ubuntu-latest
+    env:
+      SITE_DIR: ${{ github.workspace }}/../contract-site
+      # bin/setup-project.php derives the default name from the directory name.
+      # Composer does not pass STDIN through to post-create-project-cmd, so the
+      # prompt always takes the default here (custom names are unit tested).
+      SITE_PACKAGE_NAME: limegreentangerine/contract-site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # Create a site from this checkout exactly as a developer would.
+      - name: composer create-project
+        run: |
+          repo='{"type":"path","url":"${{ github.workspace }}","options":{"symlink":false,"versions":{"limegreentangerine/lgt-concrete":"dev-ci"}}}'
+          composer create-project limegreentangerine/lgt-concrete:dev-ci "$SITE_DIR" \
+            --repository="$repo" --stability=dev --no-progress
+
+      - name: Contract tests
+        working-directory: ${{ env.SITE_DIR }}
+        run: composer test:contract
+
+      # A new site must pass its own CI from the first commit.
+      - name: New site - tests
+        working-directory: ${{ env.SITE_DIR }}
+        run: composer test
+
+      - name: New site - code style
+        working-directory: ${{ env.SITE_DIR }}
+        run: composer format:check
+
+      - name: New site - static analysis
+        working-directory: ${{ env.SITE_DIR }}
+        run: composer typecheck:ci
+
+      - name: New site - type-check frontend
+        working-directory: ${{ env.SITE_DIR }}
+        run: npm run typecheck
+
+      - name: New site - production build
+        working-directory: ${{ env.SITE_DIR }}
+        run: npm run prod && composer test:build

@@ -5,14 +5,24 @@
          colors="true"
 >
   <testsuites>
-    <testsuite name="Test Suite">
-      <directory suffix="Test.php">./tests</directory>
+    <!-- Default suite: fast tests with no build or created-site prerequisites -->
+    <testsuite name="Unit">
+      <directory suffix="Test.php">./tests/Unit</directory>
+      <directory suffix="Test.php">./tests/Feature</directory>
+    </testsuite>
+    <!-- Requires `npm run prod` first (composer test:build) -->
+    <testsuite name="Build">
+      <directory suffix="Test.php">./tests/Build</directory>
+    </testsuite>
+    <!-- Requires SITE_DIR pointing at a site made by `composer create-project` -->
+    <testsuite name="Contract">
+      <directory suffix="Test.php">./tests/Contract</directory>
     </testsuite>
   </testsuites>
   <coverage processUncoveredFiles="true">
     <include>
-      <directory suffix=".php">application/controllers</directory>
-      <directory suffix=".php">application/src</directory>
+      <directory suffix=".php">public/application/controllers</directory>
+      <directory suffix=".php">public/application/src</directory>
       <directory suffix=".php">src</directory>
     </include>
   </coverage>

@@ -93,11 +93,14 @@
             "@php bin/setup-project.php",
             "npm install --loglevel=error"
         ],
-        "test:unit": "@php -d error_reporting=24575 -d display_errors=0 vendor/bin/pest",
+        "test:unit": "@php -d error_reporting=24575 -d display_errors=0 vendor/bin/pest --testsuite=Unit",
+        "test:build": "@php -d error_reporting=24575 -d display_errors=0 vendor/bin/pest --testsuite=Build",
+        "test:contract": "@php -d error_reporting=24575 -d display_errors=0 vendor/bin/pest --testsuite=Contract",
         "test": [
             "@test:unit"
         ],
         "typecheck": "./vendor/bin/phpstan analyse -c phpstan.neon --error-format=table || true",
+        "typecheck:ci": "./vendor/bin/phpstan analyse -c phpstan.neon --no-progress --error-format=github",
         "format:php": "php-cs-fixer fix",
 		"format:php:check": "php-cs-fixer check --diff",
 		"format:js": "npx prettier --write ./public/application ./resources ./src",

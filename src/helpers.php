@@ -86,7 +86,7 @@ if (!function_exists('mixAsset')) {
         string $path,
         ?string $extension = null,
         string $manifestDirectory = __DIR__ . '/../public',
-        AssetList $assetList = null
+        ?AssetList $assetList = null
     ) {
         // First let's normalize the given directory
         $manifestDirectory = realpath($manifestDirectory);
