@@ -1,7 +1,6 @@
 {
     "name": "limegreentangerine/lgt-concrete",
     "description": "A fully featured skeleton for a composer managed Concrete site",
-    "version": "0.0.17",
     "type": "project",
     "license": "MIT",
     "prefer-stable": true,
