@@ -1,5 +1,7 @@
 # Composer Based Skeleton for LGT Concrete sites
 
+[![CI](https://github.com/limegreentangerine/lgt-concrete/actions/workflows/ci.yml/badge.svg)](https://github.com/limegreentangerine/lgt-concrete/actions/workflows/ci.yml)
+
 This is a customised version for use by Limegreentangerine for quick project setup. Forked from [`concretecms/composer`][concrete-composer-link].
 
 ## Contents
