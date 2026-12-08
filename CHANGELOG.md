@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.17] - 2026-12-08
+
 ### Added
 
 - Pest test suites: `composer test` (Unit + Feature), `composer test:build`
@@ -191,7 +193,8 @@ tags `1.0.0-rc.1` to `1.0.0-rc.5` were made the same day.
 - README covering setup, private package auth, scripts and the macOS
   `dependency-patches` known issue.
 
-[Unreleased]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.16...HEAD
+[Unreleased]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.17...HEAD
+[0.0.17]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.16...0.0.17
 [0.0.16]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.15...0.0.16
 [0.0.15]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.14...0.0.15
 [0.0.14]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.13...0.0.14
