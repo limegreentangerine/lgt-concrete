@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-08
+
+### Removed
+
+- The hard-coded `version` field in `composer.json`. Composer takes the package
+  version from the git tag, so the static field was redundant and drifted out of
+  date on each release.
+
 ## [0.0.17] - 2026-12-08
 
 ### Added
@@ -193,7 +201,8 @@ tags `1.0.0-rc.1` to `1.0.0-rc.5` were made the same day.
 - README covering setup, private package auth, scripts and the macOS
   `dependency-patches` known issue.
 
-[Unreleased]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.17...HEAD
+[Unreleased]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.18...HEAD
+[0.0.18]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.17...0.0.18
 [0.0.17]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.16...0.0.17
 [0.0.16]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.15...0.0.16
 [0.0.15]: https://github.com/limegreentangerine/lgt-concrete/compare/0.0.14...0.0.15
