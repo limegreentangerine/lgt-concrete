@@ -210,16 +210,14 @@ task('check:remote', function () {
 ->desc('Compare deployed and target revisions');
 
 task('check:releases', function () {
-    cd('{{deploy_path}}');
-
-    // If there is no releases return empty list.
-    if (!test('[ -d releases ] && [ "$(ls -A releases)" ]')) {
+    // No releases folder (or deploy_path itself doesn't exist yet): nothing deployed.
+    if (!test('[ -d {{deploy_path}}/releases ] && [ "$(ls -A {{deploy_path}}/releases)" ]')) {
         set('has_releases', false);
         return;
     }
 
-    // Will list only dirs in releases.
-    $list = explode("\n", run('cd releases && ls -t -1 -d */'));
+    // Will list only dirs in releases (no output if there are none).
+    $list = explode("\n", run('cd {{deploy_path}}/releases && ls -t -1 -d */ 2>/dev/null || true'));
 
     // Prepare list.
     $list = array_map(function ($release) {
