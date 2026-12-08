@@ -25,7 +25,7 @@ set('dirs_to_clean', [
     'bin',
     'node_modules',
     'tests',
-    'tools'
+    'tools',
 ]);
 set('files_to_clean', [
     'public/mix-manifest.json',
@@ -49,7 +49,7 @@ set('files_to_clean', [
     'svelte.config.js',
     'svelte.d.ts',
     'tsconfig.json',
-    'webpack.mix.js'
+    'webpack.mix.js',
 ]);
 
 /** SET SHARED FILES */
@@ -108,7 +108,7 @@ task('config:check', [
 ->desc('Chained config check tasks');
 
 /** CHECKS */
-task('config:check:composer', function() {
+task('config:check:composer', function () {
     $hasReleases = get('has_releases');
     $host = currentHost();
     set('bin/composer', $host->get('composer_path'));
@@ -121,7 +121,7 @@ task('config:check:composer', function() {
     }
 })->desc('Check if composer available');
 
-task('config:check:npm', function() {
+task('config:check:npm', function () {
     $hasReleases = get('has_releases');
     $host = currentHost();
     set('bin/npm', $host->get('npm_path'));
@@ -234,7 +234,7 @@ task('run:checks', [
     'check:remote',
     'check:releases',
     'config:check:composer',
-    'config:check:npm'
+    'config:check:npm',
 ])
 ->desc('Run system checks before attemping deployment');
 
@@ -287,9 +287,9 @@ task('deploy:concrete:actions', [
 ])->desc('Chained concrete actions');
 
 /** CLEANUP ACTIONS */
-task('deploy:cleanup:dirs', function() {
+task('deploy:cleanup:dirs', function () {
     $dirs = get('dirs_to_clean');
-    cd("{{release_or_current_path}}");
+    cd('{{release_or_current_path}}');
 
     foreach ($dirs as $dir) {
         run("rm -rf {$dir}/");
@@ -297,9 +297,9 @@ task('deploy:cleanup:dirs', function() {
 })
 ->desc('Cleanup dirs');
 
-task('deploy:cleanup:files', function() {
+task('deploy:cleanup:files', function () {
     $files = get('files_to_clean');
-    cd("{{release_or_current_path}}");
+    cd('{{release_or_current_path}}');
 
     foreach ($files as $file) {
         run("rm -rf {$file}");
@@ -309,7 +309,7 @@ task('deploy:cleanup:files', function() {
 
 task('deploy:cleanup:actions', [
     'deploy:cleanup:dirs',
-    'deploy:cleanup:files'
+    'deploy:cleanup:files',
 ])->desc('Chained cleanup actions');
 
 /** NOTIFICATION */
@@ -329,11 +329,11 @@ task('deploy:cleanup:post', [
 ->desc('Chained post cleanup actions');
 
 /** SLACK */
-task('slack:notify:success', function() {
+task('slack:notify:success', function () {
     // TODO: for CI/CD use
 });
 
-task('slack:notify:failed', function() {
+task('slack:notify:failed', function () {
     // TODO: for CI/CD use
 });
 
