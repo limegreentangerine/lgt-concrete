@@ -238,6 +238,9 @@ hosts configured in `host_inventory.yaml`.
 
 ### One-time setup
 
+Before running any of the commands below, add the `GIT_USERNAME` and
+`GIT_TOKEN` keys to your local `.env` file.
+
 Run setup from the project root:
 
 ```bash
