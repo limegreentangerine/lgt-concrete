@@ -264,15 +264,14 @@ For example, `deployment_config.json` can contain:
   "applicationName": "example/my-site",
   "repository": "https://GIT_USERNAME:GIT_TOKEN@github.com/example/my-site.git",
   "keepReleases": 2,
-  "sshMultiplexing": false,
-  "composerPath": "/usr/local/psa/var/modules/composer/composer.phar",
-  "nodePath": "/opt/plesk/node/26/bin"
+  "sshMultiplexing": false
 }
 ```
 
 Setup generates `applicationName` and `repository`; the other fields are
 optional and shown with their default values. Replace the example credentials
-and paths with values appropriate for your project and server.
+with values appropriate for your project. Composer and Node.js paths are
+configured per host in `host_inventory.yaml` (see below).
 
 ### Configure hosts
 
@@ -291,19 +290,27 @@ Edit the root `host_inventory.yaml` and set each environment's values:
   configuration check.
 - `slack_notify`: notification setting (Slack notification tasks are currently
   placeholders).
+- `composer_path`: Composer executable on the host, either a file path (for
+  example, `/usr/local/psa/var/modules/composer/composer.phar`) or a command
+  available on the host's `PATH`.
+- `npm_path`: directory containing the `npm` executable (for example,
+  `/opt/plesk/node/26/bin`). It is prepended to `PATH` when the release's
+  frontend assets are built.
 
 The included inventory defaults to `develop` for staging and `main` for
 production. Set the hostnames and deployment paths for your project before
 deploying. The SSH host must be reachable using the configured SSH settings.
-If the server does not use the recipe's default Composer or Node.js locations,
-set `composerPath` or `nodePath` in `deployment_config.json`; `keepReleases`
-and `sshMultiplexing` can also be overridden there.
+The template's `composer_path` and `npm_path` values point at Plesk's Composer
+and Node.js 26 locations; change them to match each server. `keepReleases` and
+`sshMultiplexing` are set in `deployment_config.json`.
 
 The selected environment template is used to initialize the shared `.env`
 when needed. The deployed `.env` and `public/sitemap.xml` are shared between
 releases. Concrete files, generated configuration, and site-language
-directories are also kept in shared storage; uploaded files and generated
-configuration directories are writable by the web server.
+directories are also kept in shared storage. The recipe does not manage
+writable directory permissions, so make sure the web server can write to the
+shared `public/application/files` and
+`public/application/config/generated_overrides` directories on the host.
 
 ### Deployment commands
 
@@ -314,7 +321,9 @@ composer dep config:check staging
 ```
 
 This displays the application, repository, host, stage, branch, deploy path,
-and configured tool paths. For production, the check asks for confirmation.
+SSH config file, Slack setting, and the host's `composer_path` and `npm_path`
+values as written in `host_inventory.yaml`. It does not check that those tools
+exist on the server; that happens during deployment. For production, the check asks for confirmation.
 You can also display the selected configuration without running the combined
 check task:
 
@@ -330,13 +339,22 @@ composer dep deploy production
 ```
 
 The deployment uses the branch assigned to that host unless a Deployer option
-overrides it. Before preparing a release, it checks that the target revision
-differs from the currently deployed revision and inspects existing releases.
+overrides it. Before preparing a release, it runs these checks in order:
+
+1. Asks for confirmation when deploying to production.
+2. Checks that the target revision differs from the currently deployed
+   revision. If they match, it stops with "Already up-to-date."
+3. Inspects existing releases to decide whether this is a fresh install.
+4. Checks that Composer exists at the host's `composer_path` and that
+   `npm_path` contains an executable `npm`, stopping with an error if either
+   is missing. These checks only run on hosts with existing releases; on a
+   fresh install they are skipped.
+
 It then installs Composer dependencies, runs `npm ci` and `npm run prod` on
 the host, publishes the release, and performs Concrete package updates,
-Doctrine proxy generation, cache clearing, and release cleanup. Production
-deployments require interactive confirmation. Run these commands from the
-project root; `composer dep list` lists available Deployer tasks.
+Doctrine proxy generation, cache clearing, and release cleanup. Run these
+commands from the project root; `composer dep list` lists available Deployer
+tasks.
 
 To reinstall setup files, use:
 

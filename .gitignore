@@ -21,7 +21,7 @@
 /public/hot
 /.php-cs-fixer.cache
 **/node_modules
-
-deployment_config.json
-
-.codegraph
+/deployment_config.json
+/.codegraph
+/CLAUDE.md
+/AGENTS.md
