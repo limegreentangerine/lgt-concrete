@@ -59,10 +59,6 @@ return [
         'news_overlay' => false,
         'news' => false,
     ],
-    'design' => [
-        'enable_custom' => false,
-        'enable_layouts' => false,
-    ],
     'version_installed' => '9.5.7',
     'version_db_installed' => '20261020120000',
     'misc' => [
